@@ -1,24 +1,15 @@
 <div align="center">
 
-  <p>
-    <b>English</b> &nbsp;&bull;&nbsp; <a href="README.ru.md">Русский</a>
-  </p>
-
-  <br/>
-
   <img src="docs/assets/logo.png" alt="Antigravity" width="88" height="88" style="border-radius: 20px;" />
 
   # Antigravity for Android
 
-> [!WARNING]
-> **Проект временно приостановлен на несколько месяцев из-за занятости разработчика.**  
-> *(Project is temporarily on hold for several months due to developer workload).*
-
-**Autonomous AI development environment running natively on Android & ARM64.**
+**Autonomous AI development environment running natively on Android & ARM64 — updated to Antigravity v2.38.0 with Orchestrator mode.**
 
   [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](https://android.com)
   [![Arch](https://img.shields.io/badge/ARM64-v8.0--A%2B-blue?style=flat-square)](https://arm.com)
-  [![Release](https://img.shields.io/badge/Version-2.4.1-blueviolet?style=flat-square)](https://github.com/werdio325-png/antigravity-android/releases)
+  [![Version](https://img.shields.io/badge/Version-2.5.0-blueviolet?style=flat-square)](https://github.com/pougaming/antigravity-android/releases)
+  [![Core](https://img.shields.io/badge/Core-v2.38.0-0ea5e9?style=flat-square)](https://antigravity.google)
   [![License](https://img.shields.io/badge/License-Apache_2.0-orange?style=flat-square)](LICENSE)
 
   <br/>
@@ -35,39 +26,44 @@
 
 ### Overview
 
-**Antigravity for Android** brings autonomous agentic coding directly to mobile hardware.
+**Antigravity for Android** brings Google Antigravity's autonomous agentic coding environment directly to mobile hardware.
 
-No PRoot, chroot, or virtualization overhead. Antigravity runs **bare-metal inside native Android userspace (Bionic)**, unleashing the full read/write speed of UFS storage and physical CPU cores. Driven by Gemini models, the agent inspects repositories, authors code across multiple files, compiles binaries, and runs tests completely on-device.
+No PRoot, chroot, or virtualization overhead. Antigravity runs **bare-metal inside native Android userspace (Bionic + Glibc loader)**, unleashing the full read/write speed of UFS storage and physical CPU cores. Driven by Gemini models and **Orchestrator mode**, the agent inspects repositories, plans multi-step changes, authors code across files, compiles binaries, and runs tests completely on-device.
 
 ---
 
-### Highlights in v2.4
+### Highlights in v2.5.0
 
-* **Modular Core:** Clean separation into 6 standalone subsystems (`modules/*`) with independent test suites.
-* **Native Splash:** Canvas-based dot animation saving ~40 MB RAM with instant startup.
-* **Desktop Mode:** Instant toggle in Appearance settings for tablets, external keyboards, and Samsung DeX.
-* **Universal ARMv8.0-A Support:** Built-in transparent atomic & SIMD emulation (`liblse_compat.so`) for older CPUs.
-* **Background Micro-Daemon:** Ultra-lightweight `agy-daemon` (<10 MB RAM) with cron scheduler, file watcher, and AI task queue.
+* **Antigravity v2.38.0 Core & Web UI:** Updated native ARM64 `language_server` (Go 1.26) and React web frontend to official Antigravity `v2.38.0`.
+* **Orchestrator Mode Support:** Full support for Antigravity's Orchestrator model routing, with touch-friendly Orchestrator and model-effort menus in both native mobile sheet and Desktop Mode.
+* **Reliable Android Sign-In (OAuth):**
+  * Dedicated `OAuthCallbackActivity` deep-link trampoline (`antigravity://oauth-success` & `antigravity://auth-success`) returning cleanly from Chrome/external browsers without creating duplicate WebView tasks.
+  * Preserves WebView timers and inflight ConnectRPC login streams while authenticating in an external browser, with automatic session recovery on resume.
+  * Fixed multi-argument URL detection in `xdg-open` shell shims and `OpenUrlWatcher`.
+* **Universal ARMv8.0-A Support:** Position-independent CPU feature check & preinit `ldaddal` atomic patches plus `liblse_compat.so` for older ARM64 CPUs (e.g., Snapdragon 660/680/685).
+* **Desktop Mode & Native Splash:** Canvas-based dot splash (~40 MB RAM saved) and instant Desktop Mode toggle in Appearance settings for tablets, external keyboards, and Samsung DeX.
+* **Background Micro-Daemon (`agy-daemon`):** Lightweight background task runner (<10 MB RAM) with cron scheduler, file watcher, and native notifications.
 
 ---
 
 ### Key Features
 
-* **Autonomous Agent:** Plans tasks, edits code across project trees, executes shell tools, and fixes build errors.
+* **Autonomous Agent & Orchestrator:** Plans tasks, delegates implementation, edits code across project trees, executes shell tools, and fixes build errors.
 * **Elevated Control (Shizuku):** Direct ADB-level operations (`uid=2000`) without root for package installs and system diagnostics.
-* **Built-in `pkg` Manager:** Fast package manager installing development runtimes (`git`, `python`, `node`, `clang`) from Termux repos.
-* **Adaptive Viewports:** Seamless touch-first mobile UI with optional desktop layout.
-* **In-Place Upgrades:** Consistent keystore guarantees updating APKs without losing sessions or workspace data.
+* **Built-in `pkg` Manager:** Fast package manager installing development runtimes (`git`, `python`, `nodejs`, `clang`) from Termux repos.
+* **Adaptive Viewports:** Touch-first mobile UI with optional Desktop Mode layout.
+* **In-Place Upgrades:** Consistent project keystore (`tools/debug.keystore` & `keystore-backup/`) lets you install APK updates over existing installations without uninstalling or losing workspace/session data.
 
 ---
 
 ### Quick Start
 
-1. **Download APK** from [Releases](https://github.com/werdio325-png/antigravity-android/releases):
-   * `antigravity.apk` — standard release (original Google account checks).
-   * `antigravity-region-bypass.apk` — release with account eligibility check bypass.
-2. **Grant Storage Permission** (`All Files Access`). *(Optional: enable Shizuku for ADB access)*.
-3. **Install Runtimes** via terminal or agent:
+1. **Download APK** from [Releases](https://github.com/pougaming/antigravity-android/releases):
+   * `antigravity.apk` — standard release (`com.agy`, port `45157`).
+   * `SHA256SUMS.txt` — checksum for integrity verification.
+2. **Grant Storage Permission** (`All Files Access`). *(Optional: enable Shizuku for ADB-level shell access)*.
+3. **Sign In** with your Google account when prompted (opens in your default browser and returns automatically to the app).
+4. **Install Runtimes** via terminal or agent:
    ```bash
    pkg update && pkg install git python nodejs
    ```
@@ -76,44 +72,48 @@ No PRoot, chroot, or virtualization overhead. Antigravity runs **bare-metal insi
 
 ### Building & Testing
 
+Supports building on **Linux**, **Android ARM64 userspace**, and **Windows (Git Bash + Android SDK build-tools)**:
+
 ```bash
 # Build standard release APK (dist/antigravity.apk):
 bash build.sh
 
-# Build release APK with region bypass (dist/antigravity-region-bypass.apk):
-bash build.sh --region-bypass
-
-# Run all test suites:
+# Run all module test suites:
 bash test_all_modules.sh
 ```
+
+#### In-Place Upgrades & Signing Keystore
+
+The embedded keystore at `tools/debug.keystore` (backed up in `keystore-backup/antigravity-signing.keystore` with credentials in `keystore-backup/KEYSTORE_INFO.txt`) is preserved across builds so updated APKs can be installed directly over existing versions (`pm install -r` or standard APK install) without losing `~/.gemini` sessions or local projects.
 
 ---
 
 ### Repository Structure
 
 ```text
-antigravity/
-├── config/             # App constants, environment paths, and AI rules
-├── modules/            # Decoupled core modules (v2.4+)
-│   ├── core/           # Binary unpacking, glibc loader, shims, SHA-256 manifest
-│   ├── patches/        # Binary patch engine (syscall emulation, resolv, SIGILL)
+antigravity-android/
+├── config/             # App constants (app.env), paths, and AI rules
+├── modules/            # Decoupled core modules
+│   ├── core/           # Pristine v2.38.0 binary unpacking, glibc loader, shims, manifest
+│   ├── patches/        # Binary patch engine (syscalls, resolv, sigill, ARMv8.0-A, PTY)
 │   ├── io/             # High-performance I/O Bus: event broker, FIFO pipes, sockets
 │   ├── env/            # Path resolver, diagnostics, Flight Recorder logs, CLI
-│   ├── builder/        # Gradle-free APK builder (javac, D8, aapt, zipalign, apksigner)
+│   ├── builder/        # Cross-platform Gradle-free APK builder (javac, D8, aapt, apksigner)
 │   └── runner/         # Standalone runtime preparation, port probe, E2E tests
-├── app/                # Android host app (native splash, WebView, system bridges)
-├── web/                # Local web frontend, desktop mode toggle, themes
+├── app/                # Android host app (native splash, WebView, OAuth deep-link, bridges)
+├── web/                # Local v2.38.0 web frontend, Orchestrator touch menu, Desktop Mode, themes
 ├── env/                # Bionic userspace, Termux overlay, pkg manager, liblse_compat
+├── keystore-backup/    # Consistent signing keystore backup & certificate info
 ├── docs/assets/        # Screenshots, banners, and diagrams
 ├── build.sh            # Root APK build script
 └── test_all_modules.sh # Test suite for all 6 modules
 ```
 
 > [!TIP]
-> Each module in `modules/`, `app/`, `web/`, and `env/` includes its own dedicated `README.md` with in-depth technical documentation.
+> Each module in `modules/`, `app/`, `web/`, and `env/` includes its own dedicated `README.md` with technical documentation.
 
 ---
 
 <div align="center">
-  <sub>Licensed under the <a href="LICENSE">Apache 2.0 License</a></sub>
+  <sub>Forked from <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a> &bull; Licensed under the <a href="LICENSE">Apache 2.0 License</a></sub>
 </div>
