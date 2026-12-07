@@ -16,7 +16,13 @@ function scan() {
   state.groups = groups.length;
   for (var i = 0; i < groups.length; i++) {
     var group = groups[i];
+    if (group && group.classList && group.classList.contains('agy-overlay-item')) {
+      continue;
+    }
     var row = (group.closest && group.closest(CONFIG.menuItemRole)) || group.parentElement || group;
+    if (row && row.classList && row.classList.contains('agy-overlay-item')) {
+      continue;
+    }
     registerRow(row);
   }
 }

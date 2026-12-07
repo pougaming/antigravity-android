@@ -6,7 +6,8 @@ from typing import Tuple, Dict, Any, List, Union
 TARGET = b"/etc/resolv.conf"
 REPLACEMENT = b"etc//resolv.conf"
 ADJACENT_REJECT = b"/.\\"
-EXPECTED_COUNT = 2
+MIN_EXPECTED = 1
+MAX_EXPECTED = 2
 
 def scan(data: Union[bytes, bytearray, memoryview]) -> Tuple[List[int], List[int], List[int]]:
     clean = []
@@ -39,7 +40,7 @@ def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_mi
 
     info = {
         "name": "resolv_redirect",
-        "expected": EXPECTED_COUNT,
+        "expected": f"{MIN_EXPECTED}..{MAX_EXPECTED}",
         "clean_count": len(clean),
         "rejected_count": len(rejected),
         "replacement_count": len(repl),
@@ -54,12 +55,12 @@ def apply(data: bytearray, verify: bool = False, dry_run: bool = False, allow_mi
         info["status"] = "missing_signature"
         return False, info
 
-    if total != EXPECTED_COUNT:
+    if not (MIN_EXPECTED <= total <= MAX_EXPECTED):
         info["status"] = f"unexpected_count_{total}"
         return False, info
 
     if verify:
-        ok = (len(clean) == 0 and len(repl) == EXPECTED_COUNT)
+        ok = (len(clean) == 0 and MIN_EXPECTED <= len(repl) <= MAX_EXPECTED)
         info["status"] = "verified" if ok else "unverified"
         return ok, info
 

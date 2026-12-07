@@ -35,7 +35,7 @@ public final class ShellBridgeInstaller {
     /** Records which prefix the bulk bridges were generated for. Bump when the
      *  bridge script format changes so a warm launch regenerates them once. */
     private static final String BRIDGE_MARKER = ".agy-bridges";
-    private static final int BRIDGE_FORMAT = 2;
+    private static final int BRIDGE_FORMAT = 3;
 
     private ShellBridgeInstaller() {
     }
@@ -209,8 +209,23 @@ public final class ShellBridgeInstaller {
         sb.append("# AGY URL opener shim (xdg-open / open / sensible-browser).\n");
         sb.append("unset LD_PRELOAD\n");
         sb.append("unset LD_LIBRARY_PATH\n");
-        sb.append("URL=\"$1\"\n");
-        sb.append("[ -z \"$URL\" ] && URL=\"$2\"\n");
+        sb.append("URL=\"\"\n");
+        sb.append("for arg in \"$@\"; do\n");
+        sb.append("  case \"$arg\" in\n");
+        sb.append("    http://*|https://*)\n");
+        sb.append("      URL=\"$arg\"\n");
+        sb.append("      break\n");
+        sb.append("      ;;\n");
+        sb.append("  esac\n");
+        sb.append("done\n");
+        sb.append("if [ -z \"$URL\" ]; then\n");
+        sb.append("  for arg in \"$@\"; do\n");
+        sb.append("    case \"$arg\" in\n");
+        sb.append("      -*|\"\") ;;\n");
+        sb.append("      *) URL=\"$arg\"; break ;;\n");
+        sb.append("    esac\n");
+        sb.append("  done\n");
+        sb.append("fi\n");
         sb.append("[ -z \"$URL\" ] && exit 0\n");
         sb.append("echo \"AGY_OPEN_URL=$URL\"\n");
         sb.append("echo \"ANTIGRAVITY_OPEN_URL: $URL\"\n");

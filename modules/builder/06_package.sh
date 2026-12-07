@@ -40,10 +40,10 @@ with zipfile.ZipFile(apk_path, "a", compression=zipfile.ZIP_DEFLATED) as z:
         for root, dirs, files in os.walk(assets_dir):
             for f in files:
                 full = os.path.join(root, f)
-                rel = os.path.relpath(full, staging_parent)
+                rel = os.path.relpath(full, staging_parent).replace(os.sep, "/")
                 # Avoid recompressing already-compressed archives
                 comp = zipfile.ZIP_STORED if f.endswith(('.gz', '.tgz', '.zip', '.png', '.jpg')) else zipfile.ZIP_DEFLATED
                 z.write(full, rel, compress_type=comp)
 PY
 
-echo "[OK] [06_package] Created $(stat -c%s "$UNALIGNED_APK") bytes unaligned.apk"
+echo "[OK] [06_package] Created $(wc -c < "$UNALIGNED_APK" | tr -d ' ') bytes unaligned.apk"

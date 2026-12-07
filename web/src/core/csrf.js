@@ -18,6 +18,11 @@ function syncCsrf() {
   CONFIG.csrfToken = token;
   CONFIG.csrf_token = token;
   try {
+    if (window.__AG_CSRF__ && window.localStorage) {
+      window.localStorage.setItem('agy_session_csrf_token', token);
+    }
+  } catch (e) {}
+  try {
     if (document && document.cookie !== undefined) {
       document.cookie = 'csrfToken=' + token + '; path=/; SameSite=Lax';
       document.cookie = 'csrf_token=' + token + '; path=/; SameSite=Lax';

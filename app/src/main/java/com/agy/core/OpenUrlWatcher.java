@@ -91,6 +91,8 @@ public final class OpenUrlWatcher {
         }
         // Fallback: detect OAuth or login URLs emitted by language_server / openBrowser
         if (line.contains("accounts.google.com")
+                || line.contains("antigravity.google/auth")
+                || line.contains("/o/oauth2")
                 || (line.contains("/auth/callback") && line.contains("http"))) {
             Matcher m = URL_PATTERN.matcher(line);
             while (m.find()) {
@@ -103,6 +105,7 @@ public final class OpenUrlWatcher {
                         continue;
                     }
                     if (candidate.contains("accounts.google.com")
+                            || candidate.contains("/o/oauth2")
                             || candidate.contains("/auth/callback")
                             || candidate.contains("antigravity.google/auth")) {
                         Log.i(TAG, "stream regex detected auth URL: "

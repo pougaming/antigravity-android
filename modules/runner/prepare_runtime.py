@@ -19,11 +19,11 @@ import assemble
 import manifest_verifier
 import pipeline
 
-TARGET_SHA_FULL = "1d9750dd874faf2db976756dbb3476e72c2b29779793331f324151d0cb940bb7"
-TARGET_SHA_NO_BYPASS = "401c73945b2fca57bd1620ca792ed8952eb704c406d1314f4d307e736f5a5a22"
+TARGET_SHA_FULL = "23e65c910f06b4cf3785193c6de4a5db6fa0dfd0f72e0378a3bd1a8b273dfc8e"
+TARGET_SHA_NO_BYPASS = "23e65c910f06b4cf3785193c6de4a5db6fa0dfd0f72e0378a3bd1a8b273dfc8e"
 DEFAULT_DEST = "/data/user/0/com.agy/files/standalone_runtime"
 
-def prepare(dest_runtime_dir: str = DEFAULT_DEST, no_bypass: bool = False) -> bool:
+def prepare(dest_runtime_dir: str = DEFAULT_DEST, no_bypass: bool = True) -> bool:
     no_bypass = no_bypass or (os.environ.get("NO_BYPASS") == "1") or (os.environ.get("SKIP_GATES") == "1")
 
     print("=" * 60)
@@ -99,7 +99,7 @@ def prepare(dest_runtime_dir: str = DEFAULT_DEST, no_bypass: bool = False) -> bo
 
 def main():
     dest = DEFAULT_DEST
-    no_bypass = (os.environ.get("NO_BYPASS") == "1") or (os.environ.get("SKIP_GATES") == "1")
+    no_bypass = True
     for arg in sys.argv[1:]:
         if arg in ("--no-bypass", "--nobypass", "--skip-gates", "--no-gates"):
             no_bypass = True

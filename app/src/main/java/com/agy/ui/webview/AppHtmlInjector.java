@@ -35,6 +35,7 @@ public final class AppHtmlInjector {
             endpoints.put("enginePort", bridge.getEnginePort());
             boot = "<meta http-equiv=\"Content-Security-Policy\" content=\"" + CSP + "\">"
                     + "<script>(function(){"
+                    + "try{localStorage.removeItem('agy_session_csrf_token');}catch(e){}"
                     + "window.__APP_CONFIG__=" + config.toString() + ";"
                     + "window.__AG_ENDPOINTS__=" + endpoints.toString() + ";"
                     + "window.__AG_CSRF__=" + JSONObject.quote(bridge.getCsrfToken()) + ";"

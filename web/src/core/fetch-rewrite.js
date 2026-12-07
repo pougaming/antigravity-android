@@ -14,7 +14,7 @@
  * The original periodic HEAD ping is not ported (it referenced an undefined
  * helper; see docs/DEADCODE.md).
  */
-var RPC_MARKERS = ['exa.language_server_pb.', 'exa.host_bridge_pb.', '/exa.'];
+var RPC_MARKERS = ['exa.language_server_pb.', 'exa.host_bridge_pb.', '/exa.', 'jetski.', '/jetski.'];
 
 // RPC path (no leading slash) when `url` is a file:// or relative ConnectRPC
 // URL; null for anything else (http(s), blob, data, static assets).

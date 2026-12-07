@@ -61,6 +61,8 @@ public final class CoreEnvironment {
         // Emits "ANTIGRAVITY_OPEN_URL: <url>" directly to stdout from language_server
         // so OpenUrlWatcher captures the auth URL and opens the external browser reliably.
         env.put("ANTIGRAVITY_VSCODE_HOST", "1");
+        env.put("ANTIGRAVITY_SERVER_CSRF_TOKEN", rm.getCsrfToken());
+        env.remove("AGY_REQUIRE_AUTHENTICATED_UI_BOOTSTRAP");
         // Configure browser and desktop environment so core OAuth/open tools find the browser
         File xdgOpen = new File(bin, "xdg-open");
         env.put("BROWSER", xdgOpen.getAbsolutePath());

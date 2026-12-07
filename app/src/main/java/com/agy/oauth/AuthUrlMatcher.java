@@ -43,7 +43,7 @@ public final class AuthUrlMatcher {
         }
         // The app's own auth entry point.
         if ((host.equals("antigravity.google") || host.endsWith(".antigravity.google"))
-                && path.contains("/auth")) {
+                && (path.contains("/auth") || path.contains("/oauth"))) {
             return true;
         }
         return false;

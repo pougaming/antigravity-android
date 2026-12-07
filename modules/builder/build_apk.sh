@@ -18,6 +18,38 @@ elif [ -d "/data/user/0/com.agy/files" ] && [ -w "/data/user/0/com.agy/files" ];
 fi
 export LANG=C.UTF-8
 export LC_ALL=C.UTF-8
+if [ -z "${AGY_BASH:-}" ]; then
+    if command -v cygpath >/dev/null 2>&1 && [ -x "${BASH:-}" ]; then
+        export AGY_BASH="$(cygpath -m "$BASH")"
+    else
+        export AGY_BASH="${BASH:-bash}"
+    fi
+fi
+
+# On Windows (Git Bash / MSYS), auto-add Android SDK build-tools to PATH if needed.
+if [[ "${OSTYPE:-}" == msys* || "${OSTYPE:-}" == cygwin* ]] || command -v cygpath >/dev/null 2>&1; then
+    if ! command -v aapt >/dev/null 2>&1; then
+        for sdk_root in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "${LOCALAPPDATA:-}/Android/Sdk"; do
+            [ -n "$sdk_root" ] || continue
+            sdk_posix="$(cygpath -u "$sdk_root" 2>/dev/null || printf '%s' "$sdk_root")"
+            if [ -d "$sdk_posix/build-tools" ]; then
+                latest_bt="$(ls -1d "$sdk_posix/build-tools"/* 2>/dev/null | sort -V | tail -n 1 || true)"
+                if [ -n "$latest_bt" ] && [ -d "$latest_bt" ]; then
+                    export PATH="$latest_bt:$PATH"
+                    break
+                fi
+            fi
+        done
+    fi
+fi
+
+# Resolve apksigner command (supports native apksigner or build-tools/lib/apksigner.jar on Windows).
+if [ -z "${APKSIGNER_JAR:-}" ] && command -v aapt >/dev/null 2>&1; then
+    _aapt_dir="$(dirname "$(command -v aapt)")"
+    if [ -f "$_aapt_dir/lib/apksigner.jar" ]; then
+        export APKSIGNER_JAR="$_aapt_dir/lib/apksigner.jar"
+    fi
+fi
 
 export FAST_BUILD=0
 export DEV_MODE=0
@@ -93,12 +125,16 @@ fi
 echo "============================================================"
 
 # Check host tools
-for tool in python3 aapt javac java apksigner; do
+for tool in python3 aapt javac java; do
     if ! command -v "$tool" >/dev/null 2>&1; then
         echo "[ERROR] Missing required build tool: $tool" >&2
         exit 1
     fi
 done
+if ! command -v apksigner >/dev/null 2>&1 && [ -z "${APKSIGNER_JAR:-}" ]; then
+    echo "[ERROR] Missing required build tool: apksigner (or APKSIGNER_JAR)" >&2
+    exit 1
+fi
 
 # Clean previous build artifacts
 echo "[*] Cleaning build directories..."
@@ -147,7 +183,16 @@ echo -e "\n>>> [8/8] Signing and Verifying APK..."
 bash "$SCRIPT_DIR/08_sign.sh" "$BUILD_DIR/aligned.apk" "$OUT_APK" "$TOOLS_DIR/debug.keystore"
 bash "$SCRIPT_DIR/09_verify.sh" "$OUT_APK"
 
+# Preserve a copy of the signing keystore alongside dist artifacts for in-place updates
+if [ -f "$TOOLS_DIR/debug.keystore" ]; then
+    mkdir -p "$DIST_DIR"
+    cp -f "$TOOLS_DIR/debug.keystore" "$DIST_DIR/antigravity-signing.keystore"
+    if [ -f "$PROJECT_ROOT/keystore-backup/KEYSTORE_INFO.txt" ]; then
+        cp -f "$PROJECT_ROOT/keystore-backup/KEYSTORE_INFO.txt" "$DIST_DIR/KEYSTORE_INFO.txt"
+    fi
+fi
+
 echo "============================================================"
 echo "  BUILD SUCCESSFUL! APK CREATED:"
-echo "  $OUT_APK ($(stat -c%s "$OUT_APK") bytes)"
+echo "  $OUT_APK ($(wc -c < "$OUT_APK" | tr -d ' ') bytes)"
 echo "============================================================"

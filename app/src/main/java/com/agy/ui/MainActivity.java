@@ -71,8 +71,10 @@ public class MainActivity extends Activity
 
     private boolean appLoaded = false;
     private boolean activityResumed = false;
+    private boolean hadTokenOnPause = false;
     private int loadedGeneration = -1;
     private long splashDeadline;
+    private Runnable pendingAuthPoll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -165,6 +167,7 @@ public class MainActivity extends Activity
         requestStoragePermissions();
 
         startCoreService();
+        handleAuthReturnIntent(getIntent());
     }
 
     private void startCoreService() {
@@ -267,6 +270,88 @@ public class MainActivity extends Activity
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        handleAuthReturnIntent(intent);
+    }
+
+    private void handleAuthReturnIntent(Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        boolean fromCallback = intent.getBooleanExtra("agy_oauth_callback", false);
+        boolean matchedDeepLink = oauthManager != null && oauthManager.handleDeepLink(this, intent, null);
+        if (!fromCallback && !matchedDeepLink) {
+            return;
+        }
+        intent.removeExtra("agy_oauth_callback");
+        intent.setData(null);
+        Log.i(TAG, "handling OAuth return intent");
+        if (webViewHost != null) {
+            AppLifecycle.resume(webViewHost.getWebView());
+        }
+        if (pendingAuthPoll != null) {
+            handler.removeCallbacks(pendingAuthPoll);
+        }
+        final int[] attempts = {0};
+        pendingAuthPoll = new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (OAuthTokenStore.hasToken(MainActivity.this)) {
+                    onOAuthTokenConfirmed();
+                    return;
+                }
+                attempts[0]++;
+                if (attempts[0] < 25) {
+                    handler.postDelayed(this, 150);
+                }
+            }
+        };
+        handler.post(pendingAuthPoll);
+    }
+
+    private void onOAuthTokenConfirmed() {
+        Log.i(TAG, "OAuth token persisted; notifying WebView");
+        if (webViewHost == null || webViewHost.getWebView() == null) {
+            return;
+        }
+        final WebView wv = webViewHost.getWebView();
+        wv.evaluateJavascript(
+                "(function(){try{"
+                        + "window.dispatchEvent(new Event('focus'));"
+                        + "document.dispatchEvent(new Event('visibilitychange'));"
+                        + "window.dispatchEvent(new CustomEvent('agy:host-resume'));"
+                        + "}catch(e){}})();",
+                null);
+        handler.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing() || isDestroyed() || !appLoaded || webViewHost == null) {
+                    return;
+                }
+                WebView currentWv = webViewHost.getWebView();
+                if (currentWv == null) {
+                    return;
+                }
+                currentWv.evaluateJavascript(
+                        "(function(){try{"
+                                + "var hasInput=!!document.querySelector('textarea,[contenteditable=\"true\"],[data-testid=\"model-selector-trigger\"]');"
+                                + "var text=(document.body&&document.body.innerText)?document.body.innerText:'';"
+                                + "var onSignIn=/Sign in|Restart sign-in|Continue with Google/i.test(text);"
+                                + "return (!hasInput&&onSignIn)?'STUCK_ON_SIGNIN':'OK';"
+                                + "}catch(e){return 'ERR';}})()",
+                        new ValueCallback<String>() {
+                            @Override
+                            public void onReceiveValue(String result) {
+                                if ("\"STUCK_ON_SIGNIN\"".equals(result) && appLoaded && webViewHost != null) {
+                                    Log.w(TAG, "WebView still on sign-in after token persisted; reloading app");
+                                    webViewHost.loadApp();
+                                }
+                            }
+                        });
+            }
+        }, 1200);
     }
 
     @Override
@@ -278,6 +363,7 @@ public class MainActivity extends Activity
     @Override
     protected void onPause() {
         activityResumed = false;
+        hadTokenOnPause = OAuthTokenStore.hasToken(this);
         handler.removeCallbacks(pollServer);
         if (webViewHost != null) {
             AppLifecycle.pause(webViewHost.getWebView());
@@ -298,6 +384,10 @@ public class MainActivity extends Activity
         activeActivity = this;
         if (webViewHost != null) {
             AppLifecycle.resume(webViewHost.getWebView());
+        }
+        if (appLoaded && !hadTokenOnPause && OAuthTokenStore.hasToken(this)) {
+            hadTokenOnPause = true;
+            onOAuthTokenConfirmed();
         }
         refreshTheme();
         handler.removeCallbacks(pollServer);

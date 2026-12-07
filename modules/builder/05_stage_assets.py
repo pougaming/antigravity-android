@@ -16,6 +16,12 @@ if MODULES_DIR not in sys.path:
 from runner import prepare_runtime
 
 
+def _run_bash(script_path, *args):
+    bash_exe = os.environ.get("AGY_BASH") or shutil.which("bash") or "bash"
+    rel_script = os.path.relpath(script_path, PROJECT_ROOT).replace(os.sep, "/")
+    subprocess.check_call([bash_exe, rel_script, *args], cwd=PROJECT_ROOT)
+
+
 def stage_assets(staging_dir, no_bypass=False):
     no_bypass = no_bypass or (os.environ.get("NO_BYPASS") == "1") or (os.environ.get("SKIP_GATES") == "1")
     assets_dir = os.path.join(staging_dir, "assets")
@@ -33,7 +39,7 @@ def stage_assets(staging_dir, no_bypass=False):
         web_build_script = os.path.join(web_src, "build.sh")
         if os.path.isfile(web_build_script):
             print(f"[*] Building web bundles via {web_build_script}...")
-            subprocess.check_call(["bash", web_build_script], cwd=PROJECT_ROOT)
+            _run_bash(web_build_script)
 
         print(f"[*] Staging web assets from {web_src} -> {web_dst}...")
         if os.path.exists(web_dst):
@@ -56,7 +62,7 @@ def stage_assets(staging_dir, no_bypass=False):
     manifest_file = os.path.join(env_src, "manifest.json")
     if not os.path.isfile(manifest_file):
         print(f"[*] env manifest missing, building env assets...")
-        subprocess.check_call(["bash", os.path.join(PROJECT_ROOT, "env", "build.sh"), "assets"])
+        _run_bash(os.path.join(PROJECT_ROOT, "env", "build.sh"), "assets")
     if os.path.exists(env_dst):
         shutil.rmtree(env_dst)
     shutil.copytree(env_src, env_dst)

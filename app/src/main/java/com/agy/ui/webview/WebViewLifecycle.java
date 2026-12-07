@@ -20,21 +20,27 @@ public final class WebViewLifecycle {
             webView.onResume();
             webView.resumeTimers();
             webView.evaluateJavascript(
-                    "(function(){ try { window.dispatchEvent(new CustomEvent('agy:host-resume')); } catch(e){} })();",
+                    "(function(){ try { "
+                            + "window.dispatchEvent(new Event('focus')); "
+                            + "document.dispatchEvent(new Event('visibilitychange')); "
+                            + "window.dispatchEvent(new CustomEvent('agy:host-resume')); "
+                            + "} catch(e){} })();",
                     null);
         } catch (Exception e) {
             Log.w(TAG, "failed to resume webView", e);
         }
     }
 
-    /** Pauses page callbacks and timers while the host activity is not visible. */
+    /**
+     * Pauses WebView rendering while the host activity is not visible, without
+     * calling pauseTimers() so backgrounded OAuth / ConnectRPC streams stay alive.
+     */
     public static void pause(WebView webView) {
         if (webView == null) {
             return;
         }
         try {
             webView.onPause();
-            webView.pauseTimers();
         } catch (Exception e) {
             Log.w(TAG, "failed to pause webView", e);
         }

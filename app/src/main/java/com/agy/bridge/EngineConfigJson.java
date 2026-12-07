@@ -31,7 +31,8 @@ public final class EngineConfigJson {
             JSONObject o = new JSONObject();
             o.put("productName", "antigravity-app");
             o.put("csrfToken", engine.getCsrfToken());
-            o.put("appVersion", RuntimeConfig.APP_VERSION_NAME);
+            o.put("appVersion", RuntimeConfig.CORE_VERSION);
+            o.put("hostAppVersion", RuntimeConfig.APP_VERSION_NAME);
             o.put("appVersionCode", RuntimeConfig.APP_VERSION_CODE);
             o.put("coreVersion", RuntimeConfig.CORE_VERSION);
             o.put("releaseChannel", RuntimeConfig.DEBUG ? "dev" : "stable");

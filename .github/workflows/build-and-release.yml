@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release Tag (e.g. v2.4.1)'
+        description: 'Release Tag (e.g. v2.5.0)'
         required: false
-        default: 'v2.4.1'
+        default: 'v2.5.0'
       draft:
         description: 'Create Draft Release'
         type: boolean
@@ -29,7 +29,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Both Release Editions
+    name: Build Standard Release Edition
     runs-on: ubuntu-latest
 
     steps:
@@ -96,14 +96,10 @@ jobs:
         run: |
           bash build.sh
 
-      - name: Build Region Bypass Release APK (dist/antigravity-region-bypass.apk)
-        run: |
-          bash build.sh --region-bypass
-
       - name: Compute Cryptographic Checksums
         run: |
           cd dist
-          sha256sum antigravity.apk antigravity-region-bypass.apk > SHA256SUMS.txt
+          sha256sum antigravity.apk > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
       - name: Upload Build Artifacts
@@ -112,7 +108,6 @@ jobs:
           name: antigravity-binaries
           path: |
             dist/antigravity.apk
-            dist/antigravity-region-bypass.apk
             dist/SHA256SUMS.txt
 
       - name: Publish GitHub Release
@@ -126,7 +121,6 @@ jobs:
           make_latest: true
           files: |
             dist/antigravity.apk
-            dist/antigravity-region-bypass.apk
             dist/SHA256SUMS.txt
           body: |
             <div align="center">
@@ -140,25 +134,20 @@ jobs:
 
             | Package | Description |
             | :--- | :--- |
-            | **`antigravity.apk`** | Standard production release with native bionic engine (com.agy, port 45157) |
-            | **`antigravity-region-bypass.apk`** | Region bypass edition with account eligibility check bypass (com.agy, port 45157) |
+            | **`antigravity.apk`** | Standard production release with Antigravity v2.38.0 core & UI (com.agy, port 45157) |
             | **`SHA256SUMS.txt`** | Cryptographic checksums for package integrity verification |
 
             ---
 
-            ### Key Highlights in this Release
+            ### Key Highlights in v2.5.0
 
-            * **Built-in Web Terminal & PTY Support (PR #19):** Enabled native built-in web terminal on Android userspace via length-preserving PTY shell binary patching (`/bin/bash` -> `/bin///sh`), resilient prioritized shell fallback hierarchy (`$PREFIX/bin/bash` -> `runtime/bin/bash` -> `/system/bin/sh`), and proper `TERM=xterm-256color` / `TERMINFO` environment configuration.
-            * **AAPT Build Reliability:** Fixed `aapt` crash with `SIGABRT (134)` on Android ARM64 userspace builds by ensuring `ANDROID_DATA` environment export.
-            * **Security Hardening (Issue #6):** Completely removed hardcoded `android:debuggable="true"` from production builds, preventing unauthorized access to OAuth credentials and internal user files via `run-as`. Dev builds now isolate debuggable flags to `--dev` builds.
-            * **Media & File Picker Overhaul (Issue #8):** Replaced SAF-only document picker with universal native Android chooser. Users can now attach photos, videos, and files directly from Gallery, Google Photos, or File Managers with automatic persistent URI permissions.
-            * **OAuth & Browser Redirection Streamlined:** Completely eliminated 80ms disk polling and temporary files. Direct stdout capture and clean native browser intent dispatching without AIDL overhead or IPC deadlocks.
-            * **ARMv8.0-A CPU Architecture & SIMD Emulation:** Added transparent atomic & SIMD emulation (`liblse_compat.so`) for FEAT_LSE, FEAT_RDM, and FEAT_FCMA, resolving `FATAL ERROR: This binary was compiled with lse enabled` and `SIGILL` crashes on Snapdragon 685 (Cortex-A53 / Redmi Note 12).
-            * **Torch / Flashlight Hardware Bridge:** Integrated hardware torch control bridge and CLI utility (`torch on/off`).
-            * **Integrated Log Export & Diagnostics:** Added "Copy Logs" and "Save Logs" actions to the startup failure splash overlay for one-tap troubleshooting.
-            * **Autonomous Background Micro-Daemon (`agy-daemon`):** Background task engine with triggers for delays, intervals, file watching, and GitHub notifications.
+            * **Antigravity v2.38.0 Core & Web UI:** Updated native `language_server` (Go 1.26, ARM64) and React web bundle to official Antigravity v2.38.0.
+            * **Orchestrator Mode Support:** Full support for Orchestrator model selection and touch menu navigation on both mobile sheet and Desktop Mode.
+            * **Android Sign-In & OAuth Handoff Fixes:** Added `OAuthCallbackActivity` deep-link trampoline (`antigravity://oauth-success` / `antigravity://auth-success`), preserved WebView timers during external browser login, fixed multi-arg URL detection in `xdg-open` shims and `OpenUrlWatcher`, and aligned v2.38.0 CLI flags and CSRF token handling.
+            * **ARMv8.0-A Compatibility:** Position-independent CPU feature check & preinit `ldaddal` atomic patches for `v2.38.0` alongside `liblse_compat.so`.
+            * **Cross-Platform Builder:** Supports building on Linux, Android userspace, and Windows Git Bash.
 
             ---
 
             > [!NOTE]
-            > **Seamless Upgrades:** Built with the consistent embedded signing keystore. You can install this update directly over previous v2.x releases without uninstalling or losing local projects.
+            > **Seamless Upgrades:** Signed with the consistent embedded keystore (`tools/debug.keystore`). You can install this update directly over previous v2.x releases without uninstalling or losing local projects.

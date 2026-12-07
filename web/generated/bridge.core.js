@@ -104,6 +104,11 @@ function syncCsrf() {
   CONFIG.csrfToken = token;
   CONFIG.csrf_token = token;
   try {
+    if (window.__AG_CSRF__ && window.localStorage) {
+      window.localStorage.setItem('agy_session_csrf_token', token);
+    }
+  } catch (e) {}
+  try {
     if (document && document.cookie !== undefined) {
       document.cookie = 'csrfToken=' + token + '; path=/; SameSite=Lax';
       document.cookie = 'csrf_token=' + token + '; path=/; SameSite=Lax';
@@ -163,7 +168,7 @@ try {
       for (var qk in fromQuery) { if (Object.prototype.hasOwnProperty.call(fromQuery, qk)) ENDPOINTS[qk] = fromQuery[qk]; }
     }
     var port = qp.get('port') || qp.get('enginePort');
-    if (port) { ENDPOINTS.core_http = 'http://127.0.0.1:' + port; ENDPOINTS.enginePort = port; }
+    if (port) { ENDPOINTS.core_http = 'https://127.0.0.1:' + port; ENDPOINTS.enginePort = port; }
   }
 } catch (e) { warn('endpoint parse', e); }
 global.__AG_ENDPOINTS__ = ENDPOINTS;
@@ -237,7 +242,7 @@ function appendCsrfQuery(url) {
  * The original periodic HEAD ping is not ported (it referenced an undefined
  * helper; see docs/DEADCODE.md).
  */
-var RPC_MARKERS = ['exa.language_server_pb.', 'exa.host_bridge_pb.', '/exa.'];
+var RPC_MARKERS = ['exa.language_server_pb.', 'exa.host_bridge_pb.', '/exa.', 'jetski.', '/jetski.'];
 
 // RPC path (no leading slash) when `url` is a file:// or relative ConnectRPC
 // URL; null for anything else (http(s), blob, data, static assets).

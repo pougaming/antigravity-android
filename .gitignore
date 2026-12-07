@@ -27,6 +27,10 @@ __pycache__/
 temp/
 standalone_runtime/
 
+# Signing keystore (kept tracked/unignored for consistent in-place APK upgrades)
+!tools/debug.keystore
+!keystore-backup/
+
 # IDE and OS
 .DS_Store
 *.swp

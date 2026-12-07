@@ -94,6 +94,7 @@ def main():
         content = f.read()
 
     content = content.replace('${applicationId}', app_id)
+    content = content.replace('android:scheme="antigravity"', f'android:scheme="{oauth_scheme}"')
     content = re.sub(r'android:versionName="[^"]+"', f'android:versionName="{app_version_name}"', content)
     content = re.sub(r'android:versionCode="[^"]+"', f'android:versionCode="{app_version_code}"', content)
 
