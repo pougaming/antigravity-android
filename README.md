@@ -14,11 +14,13 @@
 
   <br/>
 
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero_dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero_light.png">
-    <img alt="Antigravity Interface" src="docs/assets/hero_dark.png" width="100%" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
-  </picture>
+  <p align="center">
+    <img src="docs/assets/screenshot_model_selector.jpg" alt="Model Selector with Orchestrator" width="250" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+    &nbsp;&nbsp;
+    <img src="docs/assets/screenshot_orchestrator_menu.png" alt="Orchestrator Mode Menu" width="250" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+    &nbsp;&nbsp;
+    <img src="docs/assets/screenshot_orchestrator_settings.jpg" alt="Orchestrator Settings" width="250" style="border-radius: 12px; border: 1px solid rgba(128,128,128,0.2);" />
+  </p>
 
 </div>
 
