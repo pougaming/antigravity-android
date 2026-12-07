@@ -31,6 +31,10 @@
 * **Warm-Start Web Asset Cache Fix:** Fixed `CoreInstaller.isWebExtracted()` to verify `generated/main.js` instead of raw `main.js`, avoiding re-extracting 539 web assets on every warm launch.
 * **Cross-Platform APK Builder & Keystore Preservation:** Added Windows Git Bash + Android SDK build-tools support alongside Linux/Android userspace, normalized forward-slash zip entries, and backed up the consistent signing keystore (`tools/debug.keystore` -> `keystore-backup/antigravity-signing.keystore`) for seamless in-place upgrades.
 
+### 5. Credits & Acknowledgements
+* **Original Project:** Created by [@werdio325-png](https://github.com/werdio325-png) ([werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android)) — native Bionic/Glibc userspace runtime, patch engine, Android host, Shizuku bridge, `pkg` manager, and `agy-daemon`.
+* **Fork Updates (`v2.5.0`):** Maintained by [@pougaming](https://github.com/pougaming).
+
 ---
 
 # Antigravity for Android v2.4.1

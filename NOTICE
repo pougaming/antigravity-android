@@ -1,0 +1,16 @@
+Antigravity for Android
+Copyright (c) werdio325-png (https://github.com/werdio325-png/antigravity-android)
+
+This fork (https://github.com/pougaming/antigravity-android) is derived from
+the original "Antigravity for Android" project created by @werdio325-png,
+licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Original work attributed to @werdio325-png includes:
+- Native Android Bionic + Glibc userspace runtime & loader architecture
+- Modular core, patch engine, I/O bus, environment, builder, and runner subsystems
+- Android host app, WebView integration, System Gateway, Shizuku bridge, pkg manager, and agy-daemon
+
+Modifications in this fork (v2.5.0+) by @pougaming:
+- Updated core binary and web frontend to Antigravity v2.38.0 (Orchestrator mode)
+- Android OAuth sign-in deep-link trampoline and session recovery fixes
+- Position-independent ARMv8.0-A compatibility patches and cross-platform builder support

@@ -114,6 +114,15 @@ antigravity-android/
 
 ---
 
+### Credits & Acknowledgements
+
+* **Original Project & Architecture:** Created by [@werdio325-png](https://github.com/werdio325-png) — [werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android).
+  Full credit goes to the original author for the native Bionic/Glibc userspace runtime, modular patch engine, Android WebView host, System Gateway, Shizuku integration, `pkg` manager, and `agy-daemon`.
+* **Upstream Platform:** Google Antigravity ([antigravity.google](https://antigravity.google)).
+* **Fork Maintainer (`v2.5.0+`):** [@pougaming](https://github.com/pougaming) — updated core & web UI to Antigravity `v2.38.0` (Orchestrator mode) and Android OAuth sign-in fixes.
+
+---
+
 <div align="center">
   <sub>Forked from <a href="https://github.com/werdio325-png/antigravity-android">werdio325-png/antigravity-android</a> &bull; Licensed under the <a href="LICENSE">Apache 2.0 License</a></sub>
 </div>

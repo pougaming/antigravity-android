@@ -151,3 +151,8 @@ jobs:
 
             > [!NOTE]
             > **Seamless Upgrades:** Signed with the consistent embedded keystore (`tools/debug.keystore`). You can install this update directly over previous v2.x releases without uninstalling or losing local projects.
+
+            ---
+
+            ### Credits
+            Forked from [@werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android) — full credit to the original author for the native Android Bionic/Glibc architecture and tooling.
