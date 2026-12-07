@@ -116,6 +116,45 @@ antigravity-android/
 
 ---
 
+### FAQ & Troubleshooting
+
+<details>
+<summary><b>How do I download and install Antigravity for Android?</b></summary>
+
+Download `antigravity.apk` from the [Releases](https://github.com/pougaming/antigravity-android/releases) page, install the APK on an Android 7.0+ ARM64 device, and grant **All Files Access** permission when prompted so the agent can read and edit your local repositories.
+
+</details>
+
+<details>
+<summary><b>How do I enable and configure Orchestrator Mode on Android?</b></summary>
+
+Open the **Model** selector in the chat composer and choose **Orchestrator** to pick your planner model, or open **Settings -> Orchestrator Settings** to customize both the **Orchestrator Model** (e.g., Gemini 4 Carbon / Gemini 4 Neon) and **Executor Model** (e.g., Gemini 4 Hydrogen). Works in both mobile view and Desktop Mode.
+
+</details>
+
+<details>
+<summary><b>What happens during Google Sign-In on Android?</b></summary>
+
+Google blocks OAuth inside embedded WebViews, so tapping **Sign in** opens your device's default browser. After completing login, the `antigravity://oauth-success` deep link automatically brings you back into the app via `OAuthCallbackActivity` and refreshes your session without losing background state.
+
+</details>
+
+<details>
+<summary><b>Which Android devices are supported?</b></summary>
+
+Any **ARM64 (aarch64)** device running **Android 7.0 (API 24) or newer** is supported, including older **ARMv8.0-A** chipsets (such as Snapdragon 660/680/685) thanks to `liblse_compat.so` and position-independent CPU/atomic compatibility patches.
+
+</details>
+
+<details>
+<summary><b>Can I update Antigravity for Android without uninstalling?</b></summary>
+
+Yes. All official releases are signed with the same project keystore (`tools/debug.keystore`), so you can install newer APKs directly over older v2.x builds without uninstalling or losing `~/.gemini` sessions, skills, or projects.
+
+</details>
+
+---
+
 ### Credits & Acknowledgements
 
 * **Original Project & Architecture:** Created by [@werdio325-png](https://github.com/werdio325-png) — [werdio325-png/antigravity-android](https://github.com/werdio325-png/antigravity-android).
